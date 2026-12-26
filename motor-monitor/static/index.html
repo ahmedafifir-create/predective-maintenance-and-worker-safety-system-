@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Motor Monitor · Live</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-content">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Motor Monitor</span>
+      <nav class="topbar-actions" aria-label="Dashboard views">
+        <a class="topbar-link" href="./" aria-current="page">Live</a>
+        <a class="topbar-link" href="./history">History</a>
+        <a class="topbar-link" href="./recording">Recording</a>
+        <a class="topbar-link" href="./training">Training</a>
+        <a class="topbar-link" href="./yolo">YOLO Live</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-width">
+    <div class="page-heading">
+      <div><h1>Live motor monitoring</h1><p id="source-detail">Connecting to the Raspberry Pi sensor feed.</p>
+        <p>Active model · <a id="active-model" href="./training#library">Checking…</a></p>
+      </div>
+      <div class="live-meta">
+        <div class="source-badge" id="source-badge" data-source="waiting" role="status"><span class="source-dot" aria-hidden="true"></span><span id="source-state">Connecting</span></div>
+        <p class="last-reading" id="last-reading">Waiting for the first reading</p>
+      </div>
+    </div>
+
+    <section class="overview" aria-label="Current motor condition">
+      <article class="panel condition" id="condition" data-state="waiting">
+        <h2>Motor status</h2>
+        <p class="motor-state" id="motor-state" aria-live="polite">Waiting for data</p>
+        <p class="motor-score" id="motor-score" hidden></p>
+        <p class="supporting" id="motor-reason">Sensor readings and model scores will appear as they arrive.</p>
+        <p class="quality" id="motor-quality" hidden></p>
+      </article>
+      <article class="panel eta-card warning">
+        <h2>Time to Warning threshold</h2>
+        <p class="eta-value" id="warning-eta">—</p>
+        <p class="supporting" id="warning-detail">Waiting for a minute of model scores.</p>
+      </article>
+      <article class="panel eta-card alert">
+        <h2>Time to Alert threshold</h2>
+        <p class="eta-value" id="alert-eta">—</p>
+        <p class="supporting" id="alert-detail">Waiting for a minute of model scores.</p>
+      </article>
+    </section>
+
+    <section class="readings" aria-labelledby="readings-heading">
+      <div class="section-heading"><h2 id="readings-heading">Sensor readings</h2><p class="supporting" id="reading-time" hidden></p></div>
+      <div class="readings-grid" id="reading-cards" data-current="false">
+        <article class="panel sensor"><h3>Temperature</h3><p id="temperature">—</p></article>
+        <article class="panel sensor">
+          <div class="current-heading">
+            <h3>DC current</h3>
+            <button class="follow" type="button" id="current-zero" aria-describedby="current-calibration-status" disabled>Set zero</button>
+          </div>
+          <p id="current">—</p>
+          <dl class="current-voltages">
+            <div><dt>INA219 shunt</dt><dd id="current-sensor-voltage">—</dd></div>
+            <div><dt>Shunt zero</dt><dd id="current-zero-voltage">—</dd></div>
+          </dl>
+          <p id="current-calibration-status" role="status">Turn the motor off before setting zero.</p>
+        </article>
+        <article class="panel sensor"><h3>Relative sound level</h3><p id="sound">—</p></article>
+        <article class="panel sensor"><h3>Acceleration magnitude</h3><p id="acceleration">—</p></article>
+        <article class="panel sensor"><h3>Dynamic vibration RMS</h3><p id="vibration">—</p></article>
+      </div>
+    </section>
+
+    <section class="panel timeline" aria-labelledby="timeline-heading">
+      <div class="timeline-heading">
+        <div><h2 id="timeline-heading">Reconstruction score</h2><p class="supporting" id="forecast-span">Forecasts match the recorded time shown.</p></div>
+        <div class="chart-controls">
+          <div class="ranges" aria-label="Recorded time range" role="group">
+            <button type="button" data-range="0" aria-pressed="true" title="Current run, up to 24 hours">Full run</button>
+            <button type="button" data-range="5" aria-pressed="false">5 min</button>
+            <button type="button" data-range="15" aria-pressed="false">15 min</button>
+            <button type="button" data-range="30" aria-pressed="false">30 min</button>
+            <button type="button" data-range="60" aria-pressed="false">1 h</button>
+            <button type="button" data-range="360" aria-pressed="false">6 h</button>
+            <button type="button" data-range="720" aria-pressed="false">12 h</button>
+            <button type="button" data-range="1440" aria-pressed="false">24 h</button>
+          </div>
+          <button type="button" id="follow" class="follow" aria-pressed="true">Following live</button>
+        </div>
+      </div>
+      <div class="legend" aria-label="Chart legend">
+        <span><i class="legend-line observed" aria-hidden="true"></i>Recorded score</span>
+        <span><i class="legend-line projected" aria-hidden="true"></i>Projected score</span>
+        <span><i class="legend-line warning-line" aria-hidden="true"></i>Warning <b id="warning-level">—</b></span>
+        <span><i class="legend-line alert-line" aria-hidden="true"></i>Alert <b id="alert-level">—</b></span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="score-chart" role="img" aria-label="Recorded and projected reconstruction scores"></canvas>
+        <p class="chart-empty" id="chart-empty">Waiting for the first model score.</p>
+      </div>
+      <div class="selection-control" id="selection-control" hidden>
+        <label for="window">Inspect reading</label>
+        <input type="range" id="window" min="0" max="0" value="0">
+        <output for="window" id="selected-time"></output>
+      </div>
+      <aside class="inspector" id="inspector" aria-label="Selected reading" hidden>
+        <div><h3 id="inspector-heading">Selected reading</h3><p id="selected-score">—</p><p id="selected-reason" class="supporting"></p></div>
+        <dl><div><dt>Warning threshold</dt><dd id="selected-warning">—</dd></div><div><dt>Alert threshold</dt><dd id="selected-alert">—</dd></div></dl>
+      </aside>
+    </section>
+    <p class="footer-note">Full run grows with the motor’s current run up to 24 hours. Select a recorded point to inspect its forecast. The dashed line assumes the score trend continues. Longer projections are more uncertain.</p>
+  </main>
+</body>
+</html>

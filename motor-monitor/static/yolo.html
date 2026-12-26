@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Motor Monitor · YOLO Live</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/yolo.css">
+  <script src="/yolo.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-content">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Motor Monitor</span>
+      <nav class="topbar-actions" aria-label="Dashboard views">
+        <a class="topbar-link" href="/">Live</a>
+        <a class="topbar-link" href="/history">History</a>
+        <a class="topbar-link" href="/recording">Recording</a>
+        <a class="topbar-link" href="/training">Training</a>
+        <a class="topbar-link" href="/yolo" aria-current="page">YOLO Live</a>
+      </nav>
+    </div>
+  </header>
+  <main class="page-width vision">
+    <div class="page-heading">
+      <div><h1>YOLO Live</h1><p>View the Pi’s USB cameras and run detection on either feed.</p></div>
+      <div class="scan">
+        <span id="inventory" role="status">Checking cameras…</span>
+        <button id="refresh" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M20 10A8 8 0 0 0 5 8m-1 6a8 8 0 0 0 15 2"/></svg>Refresh cameras</button>
+      </div>
+    </div>
+    <section class="panel signals" aria-label="Output status">
+      <div><h2>Stop relay <span>GPIO27</span></h2><b id="relay">Checking</b></div>
+      <div><h2>PPE warning</h2><b id="ppe">Checking</b></div>
+      <div><h2>Red LED <span id="led-pin">GPIO17</span></h2><b id="led">Checking</b></div>
+      <div><h2>Motor alert</h2><b id="motor">Checking</b></div>
+    </section>
+    <p id="mode" class="supporting" role="status">Checking Camera Wall…</p>
+    <section class="wall" aria-label="Camera feeds">
+      <article class="panel feed" data-id="0" aria-labelledby="zone">
+        <div class="feed-title">
+          <div><h2 id="zone">Restricted zone</h2><p>Person in frame → GPIO27 stop relay</p></div>
+          <code>/dev/video0</code>
+        </div>
+        <div class="viewer">
+          <canvas class="frame" aria-label="Live restricted zone camera" hidden></canvas>
+          <canvas class="boxes" aria-hidden="true" hidden></canvas>
+          <div class="placeholder">
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 64 64">
+              <path d="M6 21V8h13M45 8h13v13M6 43v13h13M45 56h13V43"/>
+              <circle cx="32" cy="23" r="8"/><path d="M17 48v-4c0-13 30-13 30 0v4"/>
+            </svg>
+            <strong>Checking camera…</strong><span></span>
+          </div>
+          <div class="live-tag" hidden>Live</div>
+          <button class="expand" type="button" aria-label="Expand restricted zone video" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+          </button>
+        </div>
+        <div class="controls">
+          <button class="view" type="button" disabled>Start video</button>
+          <label><input class="detect" type="checkbox" disabled><span class="switch"></span>Detection</label>
+        </div>
+        <p class="result" role="status">Detection off</p>
+      </article>
+      <article class="panel feed" data-id="2" aria-labelledby="worker">
+        <div class="feed-title">
+          <div><h2 id="worker">Worker PPE</h2><p>Missing PPE → red LED</p></div>
+          <code>/dev/video2</code>
+        </div>
+        <div class="viewer">
+          <canvas class="frame" aria-label="Live worker PPE camera" hidden></canvas>
+          <canvas class="boxes" aria-hidden="true" hidden></canvas>
+          <div class="placeholder">
+            <svg class="symbol" aria-hidden="true" viewBox="0 0 64 64">
+              <path d="M12 40v-4c0-10 6-18 14-20m12 0c8 2 14 10 14 20v4M26 29l-1-14q0-3 3-3h8q3 0 3 3l-1 14M8 40h48a3 3 0 0 1 0 6H8a3 3 0 0 1 0-6ZM17 46q15 10 30 0"/>
+            </svg>
+            <strong>Checking camera…</strong><span></span>
+          </div>
+          <div class="live-tag" hidden>Live</div>
+          <button class="expand" type="button" aria-label="Expand worker PPE video" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+          </button>
+        </div>
+        <div class="controls">
+          <button class="view" type="button" disabled>Start video</button>
+          <label><input class="detect" type="checkbox" disabled><span class="switch"></span>Detection</label>
+        </div>
+        <p class="result" role="status">Detection off</p>
+      </article>
+    </section>
+    <details class="notes">
+      <summary>Camera setup and detection rules</summary>
+      <p>Check each view before enabling detection. USB device numbers can change when cameras reconnect. Video stays on your local network. This page does not save footage.</p>
+      <p><b>Restricted zone</b> uses yolo11n.pt to look for people anywhere in the frame. In Motor Monitor, GPIO27 goes LOW to request a stop. Verify relay polarity and manual restart before enabling detection.</p>
+      <p><b>Worker PPE</b> uses ppe-best.pt to check hardhats, masks and safety vests. The LED indicates a person with an explicitly missing item or no recognized gear. Seeing one item does not verify the others. Motor alerts appear separately on screen.</p>
+      <p>Detection can lag or miss people. Closing this page ends your sessions. Requests can clear on the next negative result or after four seconds without updates. Use independent machine safeguards. A relay request does not verify a physical stop.</p>
+    </details>
+  </main>
+</body>
+</html>
