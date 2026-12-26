@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motor Monitor · Training</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/lab.css">
+  <script src="/removal.js" defer></script>
+  <script src="/lab.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-content">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Motor Monitor</span>
+      <nav class="topbar-actions" aria-label="Dashboard views">
+        <a class="topbar-link" href="/">Live</a>
+        <a class="topbar-link" href="/history">History</a>
+        <a class="topbar-link" href="/recording">Recording</a>
+        <a class="topbar-link" href="/training" aria-current="page">Training</a>
+        <a class="topbar-link" href="/yolo">YOLO Live</a>
+      </nav>
+    </div>
+  </header>
+  <main class="page-width lab">
+    <p id="notice" role="alert" hidden></p>
+    <div class="page-heading">
+      <div><h1>Train a motor model</h1><p>Use recordings of healthy operation to teach the LSTM autoencoder what normal running looks like.</p></div>
+      <a href="/recording">Record more data →</a>
+    </div>
+    <div class="workspace">
+      <form id="setup" class="panel">
+        <fieldset id="choices" disabled>
+          <legend>Starting point</legend>
+          <div class="switch">
+            <label><input type="radio" name="mode" value="new" checked>New model</label>
+            <label><input type="radio" name="mode" value="continue">Continue training</label>
+          </div>
+          <label id="base-label" hidden>Base model<select id="base"></select></label>
+          <p class="small" id="mode-help">Start with random weights and learn new sensor scales.</p>
+          <div class="pair">
+            <label>Model name<input id="name" maxlength="60" required placeholder="e.g. Pump A · healthy"></label>
+            <label>Epochs<input id="epochs" type="number" required min="1" max="200" value="20"></label>
+          </div>
+          <div class="bar"><h2>Training recordings</h2><span id="selection" class="small">0 selected</span></div>
+          <div id="datasets" tabindex="0" aria-label="Choose CSV recordings"></div>
+          <p class="small">Choose clips with at least 3 minutes of continuous running above +0.10 A. Stopped periods and unusable windows are skipped.</p>
+          <button class="primary" type="submit" id="train">Start training</button>
+        </fieldset>
+      </form>
+      <div class="right">
+        <section class="panel run">
+          <div class="bar"><h2>Training progress</h2><span id="job" role="status">Checking…</span></div>
+          <progress max="100" value="0" aria-label="Training progress"></progress>
+          <div class="metrics">
+            <div><span>Epoch</span><strong id="epoch">—</strong></div>
+            <div><span>Sequences</span><strong id="seq">—</strong></div>
+            <div><span>Training loss</span><strong id="loss">—</strong></div>
+          </div>
+          <p id="detail">Checking the training worker…</p>
+          <button type="button" id="cancel" hidden>Cancel training</button>
+        </section>
+        <section class="panel library" id="library">
+          <div class="bar"><h2>Model library <span id="count"></span></h2></div>
+          <p class="small">Training saves a separate version. Check its performance and thresholds before using it live.</p>
+          <p id="active-model" role="status">Checking the active model…</p>
+          <p id="model-error" role="alert" hidden></p>
+          <div id="models"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

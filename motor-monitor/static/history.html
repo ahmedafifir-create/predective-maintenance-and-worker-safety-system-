@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Motor Monitor · History</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="/removal.js" defer></script>
+  <script src="./history.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-content">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Motor Monitor</span>
+      <nav class="topbar-actions" aria-label="Dashboard views">
+        <a class="topbar-link" href="./">Live</a>
+        <a class="topbar-link" href="./history" aria-current="page">History</a>
+        <a class="topbar-link" href="./recording">Recording</a>
+        <a class="topbar-link" href="./training">Training</a>
+        <a class="topbar-link" href="./yolo">YOLO Live</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-width motor-history">
+    <div class="page-heading">
+      <div><h1>Motor history</h1><p>Review saved sensor summaries, motor status and threshold estimates in UTC.</p></div>
+      <p id="history-sync" class="history-sync" role="status" aria-live="polite">Checking upload status…</p>
+    </div>
+
+    <form class="panel history-filters" id="history-range">
+      <div class="ranges history-presets" role="group" aria-label="Recent time ranges">
+        <button type="button" data-minutes="15" aria-pressed="true">Last 15 min</button>
+        <button type="button" data-minutes="60" aria-pressed="false">1 hour</button>
+        <button type="button" data-minutes="360" aria-pressed="false">6 hours</button>
+        <button type="button" data-minutes="1440" aria-pressed="false">24 hours</button>
+      </div>
+      <div class="history-range-fields">
+        <label>From (UTC)<input type="datetime-local" id="history-start" step="1" required></label>
+        <label>To (UTC)<input type="datetime-local" id="history-end" step="1" required></label>
+        <button type="submit" class="history-primary">Load history</button>
+        <a class="history-download" id="history-download" download hidden>Download training CSV</a>
+      </div>
+      <p class="supporting" id="history-download-note">Training CSV contains up to 15 minutes of saved sensor samples and model outputs.</p>
+      <details class="cloud-delete">
+        <summary>Delete cloud records</summary>
+        <p class="supporting">Preview complete Supabase batches and scores for the selected UTC range. Local CSVs, models and cached history stay on the Pi. Older samples stored only in the cloud cannot be recovered.</p>
+        <button type="button" id="preview-cloud">Preview cloud deletion</button>
+        <p class="supporting" id="cloud-result" role="status"></p>
+      </details>
+    </form>
+
+    <p id="history-message" class="history-message" role="status" aria-live="polite">Loading saved history…</p>
+
+    <div id="history-results" hidden>
+      <section class="panel timeline history-timeline" aria-labelledby="history-chart-heading">
+        <div class="timeline-heading">
+          <div><h2 id="history-chart-heading">Reconstruction score and motor status</h2><p class="supporting">Select a point or a table row to see the forecast made at that time.</p></div>
+          <button type="button" id="history-focus" class="follow" aria-pressed="false">Focus on selected window</button>
+        </div>
+        <div class="legend" aria-label="Score chart legend">
+          <span><i class="legend-line observed" aria-hidden="true"></i>Recorded score</span>
+          <span><i class="legend-line projected" aria-hidden="true"></i>Selected forecast</span>
+          <span><i class="legend-line warning-line" aria-hidden="true"></i>Warning <b id="history-warning-level">—</b></span>
+          <span><i class="legend-line alert-line" aria-hidden="true"></i>Alert <b id="history-alert-level">—</b></span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="history-chart" role="img" aria-label="Recorded reconstruction scores, motor status and the selected forecast"></canvas>
+          <p class="chart-empty" id="history-chart-empty" hidden>No reconstruction scores were recorded in this range.</p>
+        </div>
+        <div class="legend history-status-legend" aria-label="Motor status legend">
+          <span><i class="history-swatch" data-status="normal" aria-hidden="true"></i>Normal</span>
+          <span><i class="history-swatch" data-status="warning" aria-hidden="true"></i>Warning</span>
+          <span><i class="history-swatch" data-status="alert" aria-hidden="true"></i>Alert</span>
+          <span><i class="history-swatch" data-status="motor_off" aria-hidden="true"></i>Motor off</span>
+          <span><i class="history-swatch" data-status="unscored" aria-hidden="true"></i>Other unscored states</span>
+        </div>
+        <aside class="history-inspector" aria-labelledby="history-inspector-heading">
+          <div class="history-inspector-summary" id="history-selection">
+            <div>
+              <h3 id="history-inspector-heading">Selected window</h3>
+              <p id="history-selected-time" class="supporting"></p>
+            </div>
+            <span id="history-selected-state" class="history-state"></span>
+          </div>
+          <div class="history-window-details">
+            <dl class="history-forecasts">
+              <div><dt>Reconstruction score</dt><dd id="history-selected-score"></dd></div>
+              <div><dt>Warning estimate</dt><dd id="history-selected-warning"></dd></div>
+              <div><dt>Alert estimate</dt><dd id="history-selected-alert"></dd></div>
+            </dl>
+            <p id="history-selected-reason" class="supporting" hidden></p>
+            <p id="history-selected-quality" class="quality" hidden></p>
+          </div>
+          <dl class="history-sensors" aria-label="Selected window sensor summaries">
+            <div><dt>Temperature</dt><dd id="history-temperature"></dd></div>
+            <div><dt>DC current</dt><dd id="history-current"></dd></div>
+            <div><dt>Relative sound</dt><dd id="history-sound"></dd></div>
+            <div><dt>Acceleration magnitude</dt><dd id="history-acceleration"></dd></div>
+            <div><dt>Dynamic vibration RMS</dt><dd id="history-vibration"></dd></div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="panel history-records" aria-labelledby="history-records-heading">
+        <div class="history-records-heading">
+          <h2 id="history-records-heading">Recorded windows</h2>
+          <div class="history-pagination">
+            <a class="history-selection-link" href="#history-selection">View selected window</a>
+            <button type="button" class="follow" id="history-prev">Previous</button>
+            <output id="history-page" aria-live="polite"></output>
+            <button type="button" class="follow" id="history-next">Next</button>
+          </div>
+        </div>
+        <div class="history-table-wrap" tabindex="0" role="region" aria-label="Recorded windows table">
+          <table>
+            <thead><tr>
+              <th scope="col">Time (UTC)</th><th scope="col">Motor status</th><th scope="col">Score</th><th scope="col">Warning estimate</th><th scope="col">Alert estimate</th><th scope="col">Current (A)</th><th scope="col">Temperature (°C)</th>
+            </tr></thead>
+            <tbody id="history-table"></tbody>
+          </table>
+        </div>
+      </section>
+      <p class="footer-note">Threshold estimates use the score trend available at the selected time.</p>
+    </div>
+  </main>
+</body>
+</html>

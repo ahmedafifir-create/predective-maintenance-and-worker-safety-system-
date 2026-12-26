@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motor Monitor · Recording</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/lab.css">
+  <script src="/removal.js" defer></script>
+  <script src="/lab.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-content">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Motor Monitor</span>
+      <nav class="topbar-actions" aria-label="Dashboard views">
+        <a class="topbar-link" href="/">Live</a>
+        <a class="topbar-link" href="/history">History</a>
+        <a class="topbar-link" href="/recording" aria-current="page">Recording</a>
+        <a class="topbar-link" href="/training">Training</a>
+        <a class="topbar-link" href="/yolo">YOLO Live</a>
+      </nav>
+    </div>
+  </header>
+  <main class="page-width lab">
+    <p id="notice" role="alert" hidden></p>
+    <div class="page-heading">
+      <div><h1>Record training data</h1><p>Each CSV row follows one accelerometer sample and includes the latest temperature, sound and current.</p></div>
+      <span id="storage" class="small">Checking storage…</span>
+    </div>
+    <section class="panel capture" aria-label="Recording controls">
+      <div class="console">
+        <div>
+          <div class="eyebrow"><i class="lamp"></i><span id="state" role="status">Connecting</span></div>
+          <div id="duration">00:00:00</div>
+          <p id="filename">ADXL345 · 800 Hz target</p>
+        </div>
+        <div class="metrics">
+          <div><span>Rows written</span><strong id="rows">—</strong></div>
+          <div><span>Average rows/s</span><strong id="rate">—</strong></div>
+          <div><span>Incomplete rows</span><strong id="missing">—</strong></div>
+          <div><span>FIFO full events</span><strong id="fifo">—</strong></div>
+        </div>
+        <button class="primary" type="button" disabled id="record">Start recording</button>
+      </div>
+      <div class="signals">
+        <div>Acceleration <b id="accel">—</b></div>
+        <div>Temperature <b id="temp">—</b></div>
+        <div>Sound <b id="sound">—</b></div>
+        <div>DC current <b id="current">—</b></div>
+      </div>
+    </section>
+    <p class="hint" id="guidance">For training, record at least 3 minutes of healthy operation with all sensors live and current above +0.10 A.</p>
+    <section class="panel library">
+      <div class="bar"><h2>Saved recordings <span id="count"></span></h2>
+        <input type="search" id="find" aria-label="Filter recordings" placeholder="Filter by date or file ID">
+      </div>
+      <div id="files"></div>
+    </section>
+  </main>
+</body>
+</html>

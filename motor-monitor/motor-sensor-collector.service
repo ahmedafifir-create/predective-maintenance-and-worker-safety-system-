@@ -1,0 +1,13 @@
+[Unit]
+Description=Motor sensor collector
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ds18b20-dashboard
+ExecStart=/usr/bin/python3 -B %h/ds18b20-dashboard/dashboard.py
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
